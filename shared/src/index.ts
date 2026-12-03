@@ -146,6 +146,11 @@ export interface FinalView {
   pool: string[];
   /** The six slots in reading order; null = empty. */
   slots: (string | null)[];
+  /**
+   * Result of the last verification, per slot: true = correct, false = wrong, null = not checked
+   * (never verified, or the slot changed since). Only slots that were checked reveal anything.
+   */
+  checked: (boolean | null)[];
   attempts: number;
 }
 

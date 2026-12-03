@@ -7,6 +7,9 @@ interface FinalState {
   /** The fragments in a fixed shuffled order. */
   order: string[];
   slots: (string | null)[];
+  /** Snapshot of the slots at the last verification (null = never verified). */
+  verified: (string | null)[] | null;
+  /** Wrong verifications so far. Informational only: there is no limit and no time penalty. */
   attempts: number;
   solved: boolean;
 }
@@ -48,7 +51,7 @@ export const finalChallenge: ChallengeModule<FinalState> = {
       const j = Math.floor(rng() * (i + 1));
       [order[i], order[j]] = [order[j] as string, order[i] as string];
     }
-    return { order, slots: FRAGMENTS.map(() => null), attempts: 0, solved: false };
+    return { order, slots: FRAGMENTS.map(() => null), verified: null, attempts: 0, solved: false };
   },
 
   viewFor(state, role) {
@@ -57,6 +60,10 @@ export const finalChallenge: ChallengeModule<FinalState> = {
       clue: CLUES[role],
       pool: state.order.filter((v) => !state.slots.includes(v)),
       slots: [...state.slots],
+      // A slot keeps its mark only while it still holds the value that was verified.
+      checked: state.slots.map((v, i) =>
+        state.verified && v !== null && v === state.verified[i] ? v === FRAGMENTS[i] : null,
+      ),
       attempts: state.attempts,
     };
   },
@@ -89,8 +96,8 @@ export const finalChallenge: ChallengeModule<FinalState> = {
         if (state.slots.some((v) => v === null)) return bad('Fill in all six slots first.');
         if (state.slots.every((v, i) => v === FRAGMENTS[i])) return { state: { ...state, solved: true } };
         return {
-          state: { ...state, attempts: state.attempts + 1 },
-          error: { code: 'wrong_code' as const, message: 'Not quite. Compare your clues with each other.' },
+          state: { ...state, verified: [...state.slots], attempts: state.attempts + 1 },
+          error: { code: 'wrong_code' as const, message: 'Not quite. The green ones are right; rework the rest.' },
         };
       }
       default:

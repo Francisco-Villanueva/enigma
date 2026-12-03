@@ -77,20 +77,28 @@ export function FinalPanel({ role, view, sendAction }: Props) {
               {[0, 1, 2].map((k) => {
                 const i = half * 3 + k;
                 const value = view.slots[i];
+                const correct = view.checked[i] === true;
                 return (
                   <li key={i}>
                     <button
                       type="button"
                       data-slot={i}
+                      data-correct={correct}
                       onClick={() => clickSlot(i)}
                       className={`flex w-full items-center justify-between border px-3 py-2 text-left ${
-                        value ? 'border-signal bg-signal/10' : 'border-dashed border-core-600 bg-core-900'
+                        correct
+                          ? 'border-green-500 bg-green-500/20'
+                          : value
+                            ? 'border-signal bg-signal/10'
+                            : 'border-dashed border-core-600 bg-core-900'
                       } ${selected !== null ? 'hover:border-signal' : ''}`}
                     >
                       <span className="text-sm text-slate-300">
                         {FINAL_SLOT_LABELS[i]?.split(' · ')[1]}
                       </span>
-                      <span className="font-mono text-xl font-bold text-white">{value ?? '—'}</span>
+                      <span className={`font-mono text-xl font-bold ${correct ? 'text-green-400' : 'text-white'}`}>
+                        {value ?? '—'}
+                      </span>
                     </button>
                   </li>
                 );

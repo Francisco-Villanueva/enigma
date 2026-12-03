@@ -48,6 +48,29 @@ describe('final step', () => {
     expect(view.reveal?.dms).toContain('68°');
   });
 
+  it('verifying marks only the correct slots, with no attempt limit', () => {
+    const s = setup();
+    reachFinal(s);
+    const a = s.host;
+    const checked = () => {
+      const v = s.m.viewFor(s.room, a).challenge!.view;
+      return v.kind === 'final' ? v.checked : [];
+    };
+    // Slots 0-3 right, 4 and 5 swapped.
+    const placed = [...FRAGMENTS];
+    [placed[4], placed[5]] = [placed[5]!, placed[4]!];
+    placed.forEach((v, i) => s.m.applyAction(s.room.roomId, a, { kind: 'final:place', slot: i, value: v }));
+    expect(checked()).toEqual([null, null, null, null, null, null]);
+    for (let n = 0; n < 10; n++) {
+      expect(() => s.m.applyAction(s.room.roomId, a, { kind: 'final:submit' })).toThrow();
+    }
+    expect(s.room.status).toBe('final');
+    expect(checked()).toEqual([true, true, true, true, false, false]);
+    // Changing a slot clears its mark.
+    s.m.applyAction(s.room.roomId, a, { kind: 'final:clear', slot: 0 });
+    expect(checked()).toEqual([null, true, true, true, false, false]);
+  });
+
   it('every role gets a different clue and the answer never reaches the client early', () => {
     const s = setup();
     reachFinal(s);
