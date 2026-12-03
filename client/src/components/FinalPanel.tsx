@@ -87,7 +87,7 @@ export function FinalPanel({ role, view, sendAction }: Props) {
                       onClick={() => clickSlot(i)}
                       className={`flex w-full items-center justify-between border px-3 py-2 text-left ${
                         correct
-                          ? 'border-green-500 bg-green-500/20'
+                          ? 'border-green-600 bg-green-500/25'
                           : value
                             ? 'border-signal bg-signal/10'
                             : 'border-dashed border-core-600 bg-core-900'
@@ -96,7 +96,7 @@ export function FinalPanel({ role, view, sendAction }: Props) {
                       <span className="text-sm text-slate-300">
                         {FINAL_SLOT_LABELS[i]?.split(' · ')[1]}
                       </span>
-                      <span className={`font-mono text-xl font-bold ${correct ? 'text-green-400' : 'text-white'}`}>
+                      <span className={`font-mono text-xl font-bold ${correct ? 'text-green-800' : 'text-white'}`}>
                         {value ?? '—'}
                       </span>
                     </button>
